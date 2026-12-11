@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 William VITAL, FR (wvmscs)
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Texts that `legifrance-mcp` gives to the model: instructions of the server, tool
+# descriptions, descriptions of the arguments, and messages.
+#
+# This file is built into the program. To change a text, write a TOML file with only the
+# keys you change (same tables), and give its path with `--texts <file>`. Words between
+# braces, such as {route}, are filled in by the program: keep them.
+
+[server]
+instructions = """
+Search and read French law with the official Légifrance API (DILA): codes, laws and \
+decrees, the Journal officiel, case law, collective agreements, CNIL decisions. \
+First search with legifrance_search; then read a document with legifrance_get and the \
+identifier found (LEGIARTI…, LEGITEXT…, JORFTEXT…, JURITEXT…). Cite the identifier and \
+the date of the version that you read. Data: Légifrance, licence ouverte Etalab 2.0."""
+
+[tools.legifrance_search]
+title = "Search Légifrance"
+description = """
+Search the Légifrance funds with words. Returns a page of results as JSON: titles, \
+identifiers (id, cid), extracts and dates. Use the identifiers with legifrance_get. \
+For the funds CODE_DATE and LODA_DATE, give `date` to search the versions in force on \
+that date."""
+
+[tools.legifrance_search.params]
+query = "Words to search, in French."
+fund = "Fund to search, one of: {funds}. ALL searches every fund; CODE_* the codes; LODA_* laws, ordinances and decrees; JORF the Journal officiel; JURI, CETAT, JUFI, CONSTIT case law; KALI collective agreements; CNIL decisions; CIRC circulars; ACCO company agreements."
+page = "Number of the page, from 1."
+page_size = "Results per page."
+date = "Date of the versions to search, YYYY-MM-DD (funds *_DATE)."
+field = "Field to search (typeChamp), one of: {fields}."
+match = "Type of match (typeRecherche), one of: {matches}."
+sort = "Sort of the results; the possible sorts depend on the fund. Default: {default_sort}."
+filters = "Optional filters of the API (FiltreDTO), for example [{\"facette\": \"NATURE\", \"valeurs\": [\"LOI\"]}]."
+
+[tools.legifrance_get]
+title = "Read a Légifrance document"
+description = """
+Read an article or a text of Légifrance by its identifier, as JSON. The route is chosen \
+by the start of the identifier: {prefixes}."""
+
+[tools.legifrance_get.params]
+id = "Identifier of the document, for example LEGIARTI000006419292 or LEGITEXT000006070721."
+date = "Date of the version to read, YYYY-MM-DD; today (UTC) when not given. Used only by the routes that take a date."
+
+[tools.legifrance_call]
+title = "Call a Légifrance route"
+description = """
+Call a route of the Légifrance API directly, with a JSON body, when legifrance_search \
+and legifrance_get are not sufficient (lists of codes, table of contents, versions, \
+suggestions). Allowed routes start with: {routes}. Returns the answer of the API as JSON."""
+
+[tools.legifrance_call.params]
+route = "Route of the API, without the leading slash, for example list/code or consult/code/tableMatieres."
+body = "JSON body of the request, as the API description gives it."
+
+[messages]
+cut = "\n[Answer cut: {more} more characters. Ask a smaller page, a narrower search or a part of the text.]"
+no_credentials = "The Légifrance credentials are missing: the operator must set the environment variables {id_env} and {secret_env}."
+token_failed = "PISTE refused the token request (HTTP {status}): {detail}"
+http_error = "The Légifrance API answered HTTP {status} on {route}: {detail}"
+rate_limited = "The quota of the PISTE application is used up (HTTP 429) on {route}. Wait {wait} before a new call."
+wait_seconds = "{wait} s"
+wait_until = "until {wait}"
+wait_unknown = "a moment"
+token_unreadable = "PISTE gave a token answer that the server cannot read: {detail}"
+too_large = "The answer of the API on {route} is larger than {max} bytes. Ask a smaller page, a narrower search or a part of the text."
+network = "The Légifrance API could not be reached on {route}: {detail}"
+arg_required = "Argument not valid: {name} is required."
+arg_list = "Argument not valid: {name} must be a list of JSON objects."
+arg_object = "Argument not valid: {name} must be a JSON object."
+arg_number = "Argument not valid: {name} must be a positive whole number."
+arg_date = "Argument not valid: {name} must be a date in the form YYYY-MM-DD, not {value}."
+arg_choice = "Argument not valid: {name} must be one of: {choices}."
+unknown_tool = "Unknown tool: {name}"
+unknown_prefix = "No route is known for the identifier {id}. Known starts: {prefixes}. Use legifrance_call."
+route_refused = "The route {route} is not allowed. Allowed routes start with: {routes}."

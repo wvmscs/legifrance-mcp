@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 William VITAL, FR (wvmscs)
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "legifrance-mcp"
+description = "MCP server (stdio) for the public Légifrance API of the PISTE portal: search and read French law"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/wvmscs/legifrance-mcp"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+# TLS: rustls with the ring provider only (no aws-lc, no OpenSSL).
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-io"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+toml = "0.9"
+
+[profile.release]
+lto = "thin"
