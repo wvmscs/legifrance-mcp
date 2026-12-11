@@ -6,7 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # legifrance-mcp
 
 An MCP server that lets an AI agent search and read French law through the official
-**Légifrance API** of the DILA, published on the PISTE portal: codes, laws and decrees,
+**Légifrance API** of the DILA, published on the PISTE portal. Its collections
+("fonds") hold the codes, laws and decrees,
 the Journal officiel, case law, collective agreements, CNIL decisions.
 French version: [`README.fr.md`](README.fr.md).
 
@@ -21,7 +22,7 @@ All three tools only read. They are marked read-only (`readOnlyHint`).
 
 | Tool | What it does |
 | --- | --- |
-| `legifrance_search` | Searches a fund with words (`fund`, `page`, `page_size`, `date`, `field`, `match`, `sort`, `filters`) and gives a page of results with their identifiers |
+| `legifrance_search` | Searches a collection of documents (fonds) with words (`fund`, `page`, `page_size`, `date`, `field`, `match`, `sort`, `filters`) and gives a page of results with their identifiers |
 | `legifrance_get` | Reads an article or a text by its identifier (`LEGIARTI…`, `LEGITEXT…`, `JORFTEXT…`, `JURITEXT…`, `KALITEXT…`…); the route comes from the start of the identifier |
 | `legifrance_call` | Calls another route of the API with a JSON body (lists of codes, table of contents, versions, suggestions), within the allowed routes |
 

@@ -55,7 +55,7 @@ max_answer_chars = 40000
 default_page_size = 10
 max_page_size = 100
 
-# Search: sort used when the model gives none. The possible sorts depend on the fund
+# Search: sort used when the model gives none. The possible sorts depend on the collection
 # (`sort` of `RechercheSpecifiqueDTO` in the API description); "PERTINENCE" sorts by
 # relevance. The server does not check the sort: the API refuses a wrong one.
 default_sort = "PERTINENCE"
@@ -80,10 +80,11 @@ matches = [
 default_field = "ALL"
 default_match = "TOUS_LES_MOTS_DANS_UN_CHAMP"
 
-# Funds (`fond`) the model may search, from the enumeration `Fond` of the API
-# description. The first fund of the list is the default when the model gives none.
-# "ALL" searches every fund. CODE and LODA have two forms: by date of version (_DATE)
-# or by legal status (_ETAT).
+# Collections of documents (`fond` in the API, "fonds" in French: a base of documents,
+# not money) that the model may search, from the enumeration `Fond` of the API
+# description. The key keeps the name `funds`. The first collection of the list is the
+# default when the model gives none. "ALL" searches every collection. CODE and LODA
+# have two forms: by date of version (_DATE) or by legal status (_ETAT).
 funds = [
     "ALL", "CODE_DATE", "CODE_ETAT", "LODA_DATE", "LODA_ETAT", "JORF", "JURI", "CETAT",
     "JUFI", "CONSTIT", "KALI", "CNIL", "CIRC", "ACCO",

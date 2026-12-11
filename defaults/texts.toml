@@ -19,20 +19,20 @@ the date of the version that you read. Data: Légifrance, licence ouverte Etalab
 [tools.legifrance_search]
 title = "Search Légifrance"
 description = """
-Search the Légifrance funds with words. Returns a page of results as JSON: titles, \
+Search the Légifrance collections (fonds: bases of documents) with words. Returns a page of results as JSON: titles, \
 identifiers (id, cid), extracts and dates. Use the identifiers with legifrance_get. \
-For the funds CODE_DATE and LODA_DATE, give `date` to search the versions in force on \
+For the collections CODE_DATE and LODA_DATE, give `date` to search the versions in force on \
 that date."""
 
 [tools.legifrance_search.params]
 query = "Words to search, in French."
-fund = "Fund to search, one of: {funds}. ALL searches every fund; CODE_* the codes; LODA_* laws, ordinances and decrees; JORF the Journal officiel; JURI, CETAT, JUFI, CONSTIT case law; KALI collective agreements; CNIL decisions; CIRC circulars; ACCO company agreements."
+fund = "Collection (fonds) to search, one of: {funds}. ALL searches every collection; CODE_* the codes; LODA_* laws, ordinances and decrees; JORF the Journal officiel; JURI, CETAT, JUFI, CONSTIT case law; KALI collective agreements; CNIL decisions; CIRC circulars; ACCO company agreements."
 page = "Number of the page, from 1."
 page_size = "Results per page."
-date = "Date of the versions to search, YYYY-MM-DD (funds *_DATE)."
+date = "Date of the versions to search, YYYY-MM-DD (collections *_DATE)."
 field = "Field to search (typeChamp), one of: {fields}."
 match = "Type of match (typeRecherche), one of: {matches}."
-sort = "Sort of the results; the possible sorts depend on the fund. Default: {default_sort}."
+sort = "Sort of the results; the possible sorts depend on the collection. Default: {default_sort}."
 filters = "Optional filters of the API (FiltreDTO), for example [{\"facette\": \"NATURE\", \"valeurs\": [\"LOI\"]}]."
 
 [tools.legifrance_get]

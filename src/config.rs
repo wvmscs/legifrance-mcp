@@ -77,7 +77,7 @@ impl Settings {
             bail!("max_answer_chars, max_response_bytes and timeout_secs must be more than 0");
         }
         if self.funds.is_empty() {
-            bail!("funds must hold at least one fund");
+            bail!("funds must hold at least one collection (fonds)");
         }
         if !self.fields.contains(&self.default_field) {
             bail!("default_field must be one of fields");
@@ -219,10 +219,35 @@ impl Texts {
 }
 
 /// `text` with each `{name}` replaced by its value.
+///
+/// One pass from left to right: a value is never read again, so a value that holds
+/// `{name}` (text from the model) stays as it is.
 pub fn fill(text: &str, values: &[(&str, &str)]) -> String {
-    values.iter().fold(text.to_owned(), |t, (k, v)| {
-        t.replace(&format!("{{{k}}}"), v)
-    })
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let known = after.find('}').and_then(|close| {
+            let name = &after[..close];
+            values
+                .iter()
+                .find(|(k, _)| *k == name)
+                .map(|(_, v)| (*v, close))
+        });
+        match known {
+            Some((value, close)) => {
+                out.push_str(value);
+                rest = &after[close + 1..];
+            }
+            None => {
+                out.push('{');
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The table of `defaults`, with the keys of `file` on top. Tables merge key by key;
@@ -337,6 +362,17 @@ mod tests {
         std::fs::write(&file, "[messages]\ncutt = \"x\"\n").unwrap();
         assert!(Texts::load(Some(&file)).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn values_are_not_filled_again() {
+        let t = fill(
+            "route {route}, allowed {routes}",
+            &[("route", "x{routes}"), ("routes", "a/")],
+        );
+        assert_eq!(t, "route x{routes}, allowed a/");
+        assert_eq!(fill("{a} {b} {", &[("a", "1")]), "1 {b} {");
+        assert_eq!(fill("é{a}ü", &[("a", "1")]), "é1ü");
     }
 
     #[test]

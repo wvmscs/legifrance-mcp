@@ -17,7 +17,7 @@ request to the Légifrance API: `search` for `legifrance_search`, the route of t
 `legifrance_get`, and the route given by the model for `legifrance_call` when it starts
 with one of `call_routes` and holds only letters, digits, `/`, `_` and `-`. The command
 `legifrance-mcp --check` calls `check_route` with `check_body` (`list/code` by default).
-Addresses, routes, funds and limits come from
+Addresses, routes, collections (`funds`) and limits come from
 `defaults/settings.toml`, which the operator changes with `--settings <file>`. The
 credentials come only from the two environment variables named in the settings
 (`LEGIFRANCE_CLIENT_ID` and `LEGIFRANCE_CLIENT_SECRET` by default).
