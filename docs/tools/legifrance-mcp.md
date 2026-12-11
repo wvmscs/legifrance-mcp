@@ -37,7 +37,8 @@ the token request). The route is a setting, or the route that the model gave to
 `legifrance_call` after the check of its characters; it holds no text of the request.
 The MCP client keeps or shows these lines (ouroboros-rs: its log;
 Ouroboros: the log of the server row). A run works when `legifrance-mcp --check` prints
-`check passed`, and when the lines show HTTP 200. HTTP 400 or 401 on `token` means
+`check passed`, and when the lines show HTTP 200. On failure, `--check` prints the error
+answer of PISTE (at most 500 characters), for example `{"error":"invalid_client"}`. HTTP 400 or 401 on `token` means
 wrong credentials (RFC 6749, section 5.2); HTTP 429 means the quota of the PISTE application is used up.
 
 ## Manual

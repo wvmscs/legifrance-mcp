@@ -46,7 +46,10 @@ Les trois outils ne font que lire. Ils sont marqués en lecture seule (`readOnly
    export LEGIFRANCE_CLIENT_SECRET="…"
    ```
 
-4. Vérifiez les identifiants. Le programme obtient un jeton et liste un code :
+   Les espaces et fins de ligne autour des valeurs sont retirés.
+
+4. Vérifiez les identifiants. Le programme obtient un jeton et liste un code. En cas
+   d'échec, il affiche la réponse de PISTE :
 
    ```sh
    legifrance-mcp --check

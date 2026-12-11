@@ -24,9 +24,20 @@ pub struct Credentials {
 
 impl Credentials {
     /// From the environment variables that the settings name; `None` when one is
-    /// missing or empty.
+    /// missing or empty. Spaces and line ends around a value are removed: a value
+    /// copied from a web page or written in a file often carries them, and PISTE then
+    /// refuses the credentials.
     pub fn from_env(s: &Settings) -> Option<Self> {
-        let get = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+        Self::from_lookup(s, |name| std::env::var(name).ok())
+    }
+
+    /// As `from_env`, with the values given by `lookup`.
+    pub fn from_lookup(s: &Settings, lookup: impl Fn(&str) -> Option<String>) -> Option<Self> {
+        let get = |name: &str| {
+            lookup(name)
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty())
+        };
         Some(Self {
             client_id: get(&s.client_id_env)?,
             client_secret: get(&s.client_secret_env)?,
@@ -39,13 +50,13 @@ impl Credentials {
 pub enum ApiError {
     #[error("no credentials")]
     NoCredentials,
-    #[error("token refused: HTTP {status}")]
+    #[error("token refused: HTTP {status}: {detail}")]
     Token { status: u16, detail: String },
-    #[error("token answer not readable")]
+    #[error("token answer not readable: {0}")]
     TokenUnreadable(String),
     #[error("answer larger than {0} bytes")]
     TooLarge(usize),
-    #[error("HTTP {status}")]
+    #[error("HTTP {status}: {detail}")]
     Http { status: u16, detail: String },
     #[error("rate limited")]
     RateLimited { retry_after: Option<String> },
@@ -288,6 +299,37 @@ mod tests {
     fn form_values_are_encoded() {
         assert_eq!(form_encode("a b&c=d/é"), "a+b%26c%3Dd%2F%C3%A9");
         assert_eq!(form_encode("client_credentials"), "client_credentials");
+    }
+
+    #[test]
+    fn a_refused_token_shows_the_answer_of_piste() {
+        let e = ApiError::Token {
+            status: 400,
+            detail: r#"{"error":"invalid_client"}"#.into(),
+        };
+        assert_eq!(
+            e.to_string(),
+            r#"token refused: HTTP 400: {"error":"invalid_client"}"#
+        );
+    }
+
+    #[test]
+    fn credentials_lose_the_spaces_around_them() {
+        let s = Settings::load(None).unwrap();
+        let env = |id: &'static str, secret: &'static str| {
+            let (id_env, secret_env) = (s.client_id_env.clone(), s.client_secret_env.clone());
+            move |name: &str| {
+                (name == id_env)
+                    .then(|| id.to_owned())
+                    .or_else(|| (name == secret_env).then(|| secret.to_owned()))
+            }
+        };
+        let c = Credentials::from_lookup(&s, env("  made-up-id\n", "\tmade-up-secret ")).unwrap();
+        assert_eq!(
+            (c.client_id.as_str(), c.client_secret.as_str()),
+            ("made-up-id", "made-up-secret")
+        );
+        assert!(Credentials::from_lookup(&s, env("made-up-id", "   ")).is_none());
     }
 
     #[test]
