@@ -1,0 +1,185 @@
+# SPDX-FileCopyrightText: 2026 William VITAL, FR (wvmscs)
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Settings of `legifrance-mcp`, the MCP server for the Légifrance API.
+#
+# This file is built into the program and shows every default value. To change a value,
+# write a TOML file with only the keys you change, and give its path with
+# `--settings <file>`. A key you leave out keeps the value below. A list or a table
+# that you give replaces the whole default list or table.
+#
+# Source of the facts about the API: the description of the Légifrance API (OpenAPI)
+# published on the PISTE portal (https://piste.gouv.fr), as the `pylegifrance` client
+# (version 1.7.2, model generated from that description) and the DILA client
+# `@socialgouv/dila-api-client` use it. When the DILA changes the API, change these
+# settings: no build is necessary.
+
+# OAuth 2 token endpoint of PISTE (client credentials grant).
+# Sandbox: "https://sandbox-oauth.piste.gouv.fr/api/oauth/token"
+token_url = "https://oauth.piste.gouv.fr/api/oauth/token"
+
+# Base URL of the Légifrance API. Every route below is relative to it.
+# Sandbox: "https://sandbox-api.piste.gouv.fr/dila/legifrance/lf-engine-app"
+api_url = "https://api.piste.gouv.fr/dila/legifrance/lf-engine-app"
+
+# OAuth scope sent with the token request. Change it only if PISTE gives your
+# application another scope.
+scope = "openid"
+
+# Names of the environment variables that hold the credentials of your PISTE
+# application. The values themselves are never read from a file.
+client_id_env = "LEGIFRANCE_CLIENT_ID"
+client_secret_env = "LEGIFRANCE_CLIENT_SECRET"
+
+# Time limit of one HTTP request (token or API), in seconds; more than 0. Increase it on
+# a slow network, or when large texts time out.
+timeout_secs = 30
+
+# A token is renewed this many seconds before the time PISTE gives for its end
+# (`expires_in` of the token answer). Increase it if calls fail with HTTP 401 near the
+# end of a token.
+token_margin_secs = 60
+
+# Largest answer of the API that the server reads, in bytes. A larger answer is refused
+# and the model is told to ask for less. It protects the memory of the server; the
+# answer given to the model is limited again by `max_answer_chars`.
+max_response_bytes = 20000000
+
+# Longest answer given to the model, in characters. A longer answer is cut, and the
+# model is told how many characters were cut. Increase it for a model with a large
+# context; decrease it for a small one.
+max_answer_chars = 40000
+
+# Search: results per page when the model gives no number, and the largest number
+# allowed. The API description gives 100 as the maximum of `pageSize`.
+default_page_size = 10
+max_page_size = 100
+
+# Search: sort used when the model gives none. The possible sorts depend on the collection
+# (`sort` of `RechercheSpecifiqueDTO` in the API description); "PERTINENCE" sorts by
+# relevance. The server does not check the sort: the API refuses a wrong one.
+default_sort = "PERTINENCE"
+
+# Search: the fields (`typeChamp`) and types of match (`typeRecherche`) that the model
+# may use, from the enumerations `TypeChamp` and `TypeRecherche` of the API description.
+# A value that is not in the list is refused before any call.
+fields = [
+    "ALL", "TITLE", "TABLE", "NOR", "NUM", "ADVANCED_TEXTE_ID", "NUM_DELIB", "NUM_DEC",
+    "NUM_ARTICLE", "ARTICLE", "MINISTERE", "VISA", "NOTICE", "VISA_NOTICE", "TRAVAUX_PREP",
+    "SIGNATURE", "NOTA", "NUM_AFFAIRE", "ABSTRATS", "RESUMES", "TEXTE", "ECLI",
+    "NUM_LOI_DEF", "TYPE_DECISION", "NUMERO_INTERNE", "REF_PUBLI", "RESUME_CIRC",
+    "TEXTE_REF", "TITRE_LOI_DEF",
+]
+matches = [
+    "UN_DES_MOTS", "EXACTE", "TOUS_LES_MOTS_DANS_UN_CHAMP", "AUCUN_DES_MOTS",
+    "AUCUNE_CORRESPONDANCE_A_CETTE_EXPRESSION",
+]
+
+# Search: field and type of match used when the model gives none. Each must be in the
+# list above. "ALL" searches every field.
+default_field = "ALL"
+default_match = "TOUS_LES_MOTS_DANS_UN_CHAMP"
+
+# Collections of documents (`fond` in the API, "fonds" in French: a base of documents,
+# not money) that the model may search, from the enumeration `Fond` of the API
+# description. The key keeps the name `funds`. The first collection of the list is the
+# default when the model gives none. "ALL" searches every collection. CODE and LODA
+# have two forms: by date of version (_DATE) or by legal status (_ETAT).
+funds = [
+    "ALL", "CODE_DATE", "CODE_ETAT", "LODA_DATE", "LODA_ETAT", "JORF", "JURI", "CETAT",
+    "JUFI", "CONSTIT", "KALI", "CNIL", "CIRC", "ACCO",
+]
+
+# Routes the tool `legifrance_call` may use. A route is accepted when it starts with one
+# of these values, and when it holds only letters, digits, `/`, `_` and `-` (no empty
+# part). A value without a final `/` also accepts longer names: "search" accepts
+# "searchXyz". End a value with `/` to allow only the routes under it. An empty value is
+# refused. The routes of the Légifrance API read data; none changes it.
+# Example, to allow only the consultation routes: call_routes = ["consult/"]
+call_routes = ["consult/", "list/", "search", "suggest"]
+
+# Route and JSON body that `legifrance-mcp --check` uses to test the credentials: the
+# list of codes, first page of one element (`pageSize` and `pageNumber` are required by
+# the API description).
+check_route = "list/code"
+check_body = { pageSize = 1, pageNumber = 1 }
+
+# Tool `legifrance_get`: the route that reads a document, chosen by the start of its
+# identifier (for example LEGIARTI000006419292); the longest prefix that matches wins.
+# `key` is the name of the identifier in the JSON body. With `date = true`, the body
+# also holds the date of the version (YYYY-MM-DD), under the name `date_key` ("date" by
+# default, as in `LegiConsultRequest` of the API description): the model gives it, or
+# today (UTC) is used. An identifier that starts with none of these prefixes is refused;
+# the model can then use `legifrance_call`. A prefix cannot be empty.
+#
+# A `[[get]]` list in your settings file replaces the whole list below: to add one
+# prefix, copy every table below into your file, then add yours. Example:
+#   [[get]]
+#   prefix = "CIRC"
+#   route = "consult/circulaire"
+#   key = "id"
+[[get]]
+prefix = "LEGIARTI"
+route = "consult/getArticle"
+key = "id"
+
+[[get]]
+prefix = "JORFARTI"
+route = "consult/getArticle"
+key = "id"
+
+[[get]]
+prefix = "LEGITEXT"
+route = "consult/legiPart"
+key = "textId"
+date = true
+
+[[get]]
+prefix = "JORFTEXT"
+route = "consult/jorf"
+key = "textCid"
+
+[[get]]
+prefix = "JURITEXT"
+route = "consult/juri"
+key = "textId"
+
+[[get]]
+prefix = "CETATEXT"
+route = "consult/juri"
+key = "textId"
+
+[[get]]
+prefix = "JUFITEXT"
+route = "consult/juri"
+key = "textId"
+
+[[get]]
+prefix = "CONSTEXT"
+route = "consult/juri"
+key = "textId"
+
+[[get]]
+prefix = "CNILTEXT"
+route = "consult/cnil"
+key = "textId"
+
+[[get]]
+prefix = "KALIARTI"
+route = "consult/kaliArticle"
+key = "id"
+
+[[get]]
+prefix = "KALITEXT"
+route = "consult/kaliText"
+key = "id"
+
+[[get]]
+prefix = "KALICONT"
+route = "consult/kaliCont"
+key = "id"
+
+[[get]]
+prefix = "ACCOTEXT"
+route = "consult/acco"
+key = "id"
