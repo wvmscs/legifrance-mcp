@@ -47,7 +47,10 @@ All three tools only read. They are marked read-only (`readOnlyHint`).
    export LEGIFRANCE_CLIENT_SECRET="…"
    ```
 
-4. Check the credentials. The program gets a token and lists one code:
+   Spaces and line ends around the values are removed.
+
+4. Check the credentials. The program gets a token and lists one code. On failure, it
+   prints the answer of PISTE:
 
    ```sh
    legifrance-mcp --check
