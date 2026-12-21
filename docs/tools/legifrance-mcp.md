@@ -59,9 +59,19 @@ under the rules of the agent. The data of Légifrance is under the Etalab open l
 
 ## Recommendations and estimates
 
-Start one server per agent; its MCP client starts and stops it. Keep
-`max_answer_chars` below about a quarter of the context of the model (40,000 characters
-by default, roughly 10,000 tokens). Ask for small pages (`page_size` 10) and read
-documents by article rather than whole codes. Estimates: the release program measures 10 MB on disk and holds about 8 MB of memory when it waits (measured on Linux amd64, version 0.1.0); add the largest answer while it is handled, at most `max_response_bytes` (20 MB by default); processor negligible (JSON only); network one token request per token life (PISTE gives `expires_in`, typically 3,600 s) and one
+Start one server per agent; its MCP client starts and stops it. Keep `max_answer_chars`
+below about a quarter of the context of the model (40,000 characters by default, roughly
+10,000 tokens). Ask for small pages (`page_size` 10) and read documents by article
+rather than whole codes.
+
+Estimates: the release program measures 10 MB on disk and holds about 8 MB of memory
+when it waits (measured on Linux amd64, version 0.1.0). While it handles an answer, it
+holds several times the size of that answer: the body, its copy as text, the JSON
+values, then the JSON text for the model. `max_response_bytes` (20 MB by default) limits
+the body only, not the memory. Peaks measured with made-up answers of 20 MB: 68 MB for
+one long text, 94 MB for a list of articles of 300 characters, 1.4 GB for a list of very
+small objects (the worst case of the three). To use less memory, decrease
+`max_response_bytes`. Other estimates: processor negligible (JSON only); network one
+token request per token life (PISTE gives `expires_in`, typically 3,600 s) and one
 request per tool call, each answer up to a few MB for a whole text, cut to
 `max_answer_chars` before it reaches the model.
