@@ -5,8 +5,10 @@
 #
 # This file is built into the program and shows every default value. To change a value,
 # write a TOML file with only the keys you change, and give its path with
-# `--settings <file>`. A key you leave out keeps the value below. A list or a table
-# that you give replaces the whole default list or table.
+# `--settings <file>`. A key you leave out keeps the value below. A list that you give
+# replaces the whole default list; a list of `[[get]]` tables is a list too. A table that
+# you give, such as `check_body`, is merged key by key with the default table: a default
+# key that you leave out stays.
 #
 # Source of the facts about the API: the description of the Légifrance API (OpenAPI)
 # published on the PISTE portal (https://piste.gouv.fr), as the `pylegifrance` client
